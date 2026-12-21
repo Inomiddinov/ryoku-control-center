@@ -1,0 +1,59 @@
+# Local package. scripts/arch.sh stages a reviewed source tarball and its digest.
+pkgname=ryoku-control-center
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='System monitoring and desktop controls for Linux'
+arch=('x86_64')
+license=('GPL-3.0-only')
+depends=('webkit2gtk-4.1' 'gtk3' 'glib2' 'glibc' 'gcc-libs' 'libsoup3' 'polkit' 'coreutils' 'procps-ng' 'util-linux')
+makedepends=('rust' 'nodejs>=22.12' 'npm' 'pkgconf' 'desktop-file-utils')
+optdepends=(
+  'networkmanager: connection management using nmcli'
+  'bluez-utils: Bluetooth device management'
+  'power-profiles-daemon: supported power profiles'
+  'pacman-contrib: Arch updates and package cache maintenance'
+  'xdg-terminal-exec: interactive Pacman transactions'
+  'flatpak: user application management'
+  'libsecret: Secret Service client for assistant keys'
+  'snapper: Btrfs snapshots'
+  'pciutils: driver diagnostics'
+  'iproute2: route diagnostics'
+  'smartmontools: device health inspection'
+)
+options=('!debug')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=("${RYOKU_SOURCE_SHA256:?Run bash scripts/arch.sh from the source checkout}")
+
+prepare() {
+  cd "$srcdir/$pkgname-$pkgver"
+  npm ci --ignore-scripts --no-audit --no-fund
+  cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+  npm run build
+  cargo build --release --frozen --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml
+  rustc --edition=2021 -O packaging/helper.rs -o "$srcdir/ryoku-helper"
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  desktop-file-validate packaging/io.github.ryoku.controlcenter.desktop
+  npm test
+  rustc --edition=2021 --test packaging/helper.rs -o "$srcdir/helper-test"
+  "$srcdir/helper-test"
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  local id=io.github.ryoku.controlcenter
+  install -Dm755 "$srcdir/target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm755 "$srcdir/ryoku-helper" "$pkgdir/usr/lib/ryoku/ryoku-helper"
+  install -Dm644 "packaging/$id.policy" "$pkgdir/usr/share/polkit-1/actions/$id.policy"
+  install -Dm644 "packaging/$id.desktop" "$pkgdir/usr/share/applications/$id.desktop"
+  install -Dm644 public/ryoku.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$id.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

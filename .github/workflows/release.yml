@@ -1,0 +1,56 @@
+name: Prepare Linux release artifacts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/linux.yml
+  appimage:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install bundler dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev pkg-config file patchelf libfuse2t64
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - run: bash scripts/appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ryoku-appimage-x86_64
+          path: dist-packages/appimage/
+          if-no-files-found: error
+  arch:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: archlinux:base-devel
+    steps:
+      - name: Install Arch build dependencies in disposable container
+        run: |
+          pacman -Syu --needed --noconfirm git rust nodejs npm webkit2gtk-4.1 gtk3 libsoup3 polkit procps-ng util-linux desktop-file-utils
+          useradd -m builder
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run makepkg without root privileges
+        run: |
+          cp -a . /home/builder/source
+          chown -R builder:builder /home/builder/source
+          runuser -u builder -- bash -c 'cd /home/builder/source && bash scripts/arch.sh'
+          cp -a /home/builder/source/dist-packages .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ryoku-arch-x86_64
+          path: dist-packages/arch/
+          if-no-files-found: error

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig><vendor>Ryoku</vendor>
+<action id="io.github.ryoku.controlcenter.manage">
+<description>Manage system settings with Ryoku</description>
+<message>Authenticate to run the selected Ryoku system operation</message>
+<defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+<annotate key="org.freedesktop.policykit.exec.path">/usr/lib/ryoku/ryoku-helper</annotate>
+</action></policyconfig>

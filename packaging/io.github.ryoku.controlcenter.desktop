@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Ryoku Control Center
+Comment=Monitor resources and manage your Linux desktop
+Exec=/usr/bin/ryoku-control-center
+TryExec=/usr/bin/ryoku-control-center
+Icon=io.github.ryoku.controlcenter
+Terminal=false
+Categories=System;Settings;Monitor;
+Keywords=Power;Battery;Network;Desktop;Diagnostics;
+StartupNotify=true
