@@ -14,6 +14,15 @@ const ID: &str = "io.github.ryoku.controlcenter";
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    use std::fmt::Write as _;
+    let mut hex = String::with_capacity(64);
+    for byte in Sha256::digest(bytes) {
+        write!(&mut hex, "{byte:02x}").expect("writing to a string cannot fail");
+    }
+    hex
+}
 fn epoch() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -93,7 +102,7 @@ fn history(kind: &str, message: &str) -> Result<()> {
     db()?
         .execute(
             "INSERT INTO events VALUES (?1,?2,?3)",
-            rusqlite::params![epoch(), kind, message],
+            rusqlite::params![i64::try_from(epoch()).map_err(err)?, kind, message],
         )
         .map_err(err)?;
     Ok(())
@@ -163,6 +172,7 @@ struct Report {
     rows: Vec<Row>,
     options: Vec<String>,
     supported: bool,
+    saved_theme: Option<String>,
 }
 impl Report {
     fn add(&mut self, id: &str, name: &str, info: &str) {

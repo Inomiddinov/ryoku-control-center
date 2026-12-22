@@ -27,7 +27,9 @@ const srv = createServer((req, res) => {
 let browser;
 try {
   browser = await chromium.launch({
-    channel: process.env.BROWSER_CHANNEL || "msedge",
+    ...(process.env.BROWSER_PATH
+      ? { executablePath: process.env.BROWSER_PATH }
+      : { channel: process.env.BROWSER_CHANNEL || "msedge" }),
     headless: true,
     args: ["--disable-background-networking", "--disable-component-update"],
   });

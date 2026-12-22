@@ -1,3 +1,4 @@
+import { installedPage } from "./packages";
 import { translator } from "./locale";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -78,6 +79,24 @@ function Toggle({
 export default function Panels(props: Props & { page: number }) {
   const { page, prefs, set, sample: s, go, refresh } = props;
   const t = translator(prefs.lang);
+  function tabName(key: string) {
+    switch (key) {
+      case "Power":
+      case "Processes":
+      case "Startup":
+      case "Updates":
+      case "History":
+      case "Network":
+      case "Wi-Fi scan":
+      case "Saved connections":
+      case "Restore points":
+        return t(key);
+      default:
+        return key;
+    }
+  }
+  const [filter, setFilter] = useState("");
+  const [pageIndex, setPageIndex] = useState(0);
   const [tab, tabTo] = useState(tabs[page][0]),
     [query, search] = useState(""),
     [term, type] = useState(""),
@@ -157,6 +176,9 @@ export default function Panels(props: Props & { page: number }) {
     <Toggle k={k} label={label} prefs={prefs} set={set} />
   );
   const list = ["Pacman", "Flatpak", "Aur"].includes(tab);
+  const installed = !query && (tab === "Pacman" || tab === "Flatpak");
+  const paged = installedPage(r.rows, filter, pageIndex);
+  const rows = installed ? paged.rows : r.rows;
   const control = (
     a: string,
     v: string,
@@ -183,19 +205,21 @@ export default function Panels(props: Props & { page: number }) {
       {tabs[page].length > 1 && (
         <div className="row">
           <div className="flex flex-wrap gap-2">
-            {tabs[page].map((t) => (
+            {tabs[page].map((key) => (
               <button
-                className={tab === t ? "active" : ""}
-                key={t}
+                className={tab === key ? "active" : ""}
+                key={key}
                 onClick={() => {
-                  tabTo(t);
+                  tabTo(key);
+                  setFilter("");
+                  setPageIndex(0);
                   search("");
                   type("");
                   show("");
                   notify("");
                 }}
               >
-                {labels[t] || t}
+                {tabName(labels[key] || key)}
               </button>
             ))}
           </div>
@@ -238,7 +262,7 @@ export default function Panels(props: Props & { page: number }) {
         </div>
       )}
       <fieldset disabled={running} className="stack min-w-0">
-        {page === 2 && <Themes r={r} perform={perform} />}
+        {page === 2 && <Themes lang={prefs.lang} r={r} perform={perform} />}
         {page === 9 && <Assistant {...props} />}
         {tab === "Power" && (
           <>
@@ -252,22 +276,23 @@ export default function Panels(props: Props & { page: number }) {
                   disabled={!option(k)}
                   onClick={() => perform("Profile", "Switch to " + k + "?", k)}
                 >
-                  <h3>{["Gaming", "Balanced", "Battery saver"][i]}</h3>
+                  <h3>{[t("Gaming"), t("Balanced"), t("Battery saver")][i]}</h3>
                   <p className="mt-2">
                     {option(k)
                       ? k === s.profile
-                        ? "Active profile"
+                        ? t("Active profile")
                         : k
-                      : "Unavailable"}
+                      : t("Unavailable")}
                   </p>
                 </button>
               ))}
             </div>
             <section className="card">
-              <h3>CPU governors</h3>
+              <h3>{t("CPU governors")}</h3>
               <p>
-                Changing a governor affects all compatible CPU policies. Power
-                services may override it.
+                {t(
+                  "Changing a governor affects all compatible CPU policies. Power services may override it.",
+                )}
               </p>
               {r.rows.map((v) => (
                 <div key={v.id} className="line">
@@ -278,7 +303,7 @@ export default function Panels(props: Props & { page: number }) {
                     control(
                       "Governor",
                       v.id,
-                      "Use",
+                      t("Use"),
                       r.supported &&
                         [
                           "performance",
@@ -293,21 +318,22 @@ export default function Panels(props: Props & { page: number }) {
               ))}
             </section>
             <button onClick={() => tabTo("Processes")}>
-              Review resource usage <ChevronRight />
+              {t("Review resource usage")} <ChevronRight />
             </button>
           </>
         )}
         {tab === "Processes" && (
           <p>
-            Processes owned by your account, ordered by resident memory. CPU is
-            the average since each process started. Ending a process may lose
-            unsaved work.
+            {t(
+              "Processes owned by your account, ordered by resident memory. CPU is the average since each process started. Ending a process may lose unsaved work.",
+            )}
           </p>
         )}
         {tab === "Startup" && (
           <p>
-            Manage user entries in ~/.config/autostart. Disabled entries are
-            renamed with a .off suffix.
+            {t(
+              "Manage user entries in ~/.config/autostart. Disabled entries are renamed with a .off suffix.",
+            )}
           </p>
         )}
         {list && (
@@ -317,6 +343,8 @@ export default function Panels(props: Props & { page: number }) {
               onSubmit={(e) => {
                 e.preventDefault();
                 search(term.trim());
+                setFilter("");
+                setPageIndex(0);
                 show("");
                 again((n) => n + 1);
               }}
@@ -326,36 +354,77 @@ export default function Panels(props: Props & { page: number }) {
                 value={term}
                 onChange={(e) => type(e.target.value)}
                 maxLength={150}
-                placeholder="Package name or keyword"
+                placeholder={t("Search repositories")}
               />
               <button disabled={!native || loading}>
                 <Search />
-                Search
+                {t("Search")}
               </button>
             </form>
             <p>
-              {tab === "Aur"
-                ? "Search AUR and inspect the PKGBUILD. Review sources and install independently with your helper."
-                : query
-                  ? "Showing search results. Clear the search to manage installed packages."
-                  : "Installed packages · up to 150 results"}
+              {tab === "Aur" ? (
+                "Search AUR and inspect the PKGBUILD. Review sources and install independently with your helper."
+              ) : query ? (
+                <button
+                  onClick={() => {
+                    type("");
+                    search("");
+                    show("");
+                  }}
+                >
+                  {t("Installed packages")}
+                </button>
+              ) : (
+                t("Installed packages")
+              )}
             </p>
+            {installed && (
+              <div className="row flex-wrap">
+                <input
+                  className="grow"
+                  aria-label={t("Filter installed packages")}
+                  placeholder={t("Filter installed packages")}
+                  value={filter}
+                  onChange={(e) => {
+                    setFilter(e.target.value);
+                    setPageIndex(0);
+                  }}
+                />
+                <button
+                  disabled={!paged.index}
+                  onClick={() => setPageIndex(paged.index - 1)}
+                >
+                  {t("Previous")}
+                </button>
+                <span aria-live="polite">
+                  {paged.index + 1} / {paged.pages} · {paged.count}
+                </span>
+                <button
+                  disabled={paged.index + 1 >= paged.pages}
+                  onClick={() => setPageIndex(paged.index + 1)}
+                >
+                  {t("Next")}
+                </button>
+              </div>
+            )}
             {tab === "Flatpak" &&
-              control("FlatUpdate", "", "Update user Flatpaks", r.supported)}
+              control("FlatUpdate", "", t("Update user Flatpaks"), r.supported)}
             {tab === "Pacman" && !r.supported && (
               <small>
-                Changes require the packaged helper and xdg-terminal-exec.
+                {t(
+                  "Changes require the packaged helper and xdg-terminal-exec.",
+                )}
               </small>
             )}
           </>
         )}
         {tab === "Updates" && (
           <div className="row">
-            <h3>Arch repository updates</h3>
+            <h3>{t("Arch repository updates")}</h3>
             {control(
               "Upgrade",
               "",
-              "Full system upgrade",
+              t("Full system upgrade"),
               r.supported,
               "Open an interactive Pacman full system upgrade? Review the terminal before proceeding.",
             )}
@@ -372,7 +441,7 @@ export default function Panels(props: Props & { page: number }) {
                       {control(
                         k,
                         v,
-                        "Turn " + v,
+                        v === "on" ? t("Turn on") : t("Turn off"),
                         option(i ? "blue" : "wifi"),
                         "Turn " +
                           k +
@@ -390,19 +459,18 @@ export default function Panels(props: Props & { page: number }) {
         {tab === "Wifi" && (
           <>
             <p>
-              View nearby Wi-Fi networks. Activate saved Wi-Fi and Ethernet
-              profiles in Saved connections. Use Join to enter credentials
-              directly in NetworkManager’s terminal prompt. This requires
-              xdg-terminal-exec.
+              {t(
+                "View nearby Wi-Fi networks. Activate saved Wi-Fi and Ethernet profiles in Saved connections. Use Join to enter credentials directly in NetworkManager’s terminal prompt. This requires xdg-terminal-exec.",
+              )}
             </p>
             <button onClick={() => tabTo("Connections")}>
-              Saved connections
+              {t("Saved connections")}
             </button>
           </>
         )}
         {tab === "Dns" && (
           <div className="card stack">
-            <h3>DNS profile</h3>
+            <h3>{t("DNS profile")}</h3>
             <select
               aria-label="DNS profile"
               value={profile}
@@ -425,30 +493,36 @@ export default function Panels(props: Props & { page: number }) {
               </p>
             )}
             <small>
-              Address families without a server use automatic DNS. Reconnect
-              after saving.
+              {t(
+                "Address families without a server use automatic DNS. Reconnect after saving.",
+              )}
             </small>
           </div>
         )}
         {tab === "Bluetooth" && (
           <div className="row">
-            <p>Scan for nearby devices. Pairing opens a terminal.</p>
-            {control("ScanBluetooth", "", "Scan for 10 seconds", r.supported)}
+            <p>{t("Scan for nearby devices. Pairing opens a terminal.")}</p>
+            {control(
+              "ScanBluetooth",
+              "",
+              t("Scan for 10 seconds"),
+              r.supported,
+            )}
           </div>
         )}
         {page === 5 && (
           <>
             <div className="grid3">
               {[
-                ["Charge", fmt(s.charge, "%")],
-                ["Battery health", fmt(s.capacity, "%")],
-                ["Cycles", fmt(s.cycles)],
-                ["Consumption", fmt(s.watts, " W", 1)],
+                [t("Charge"), fmt(s.charge, "%")],
+                [t("Battery health"), fmt(s.capacity, "%")],
+                [t("Cycles"), fmt(s.cycles)],
+                [t("Consumption"), fmt(s.watts, " W", 1)],
                 [
-                  "Remaining",
+                  t("Remaining"),
                   duration(s.hours == null ? undefined : s.hours * 60),
                 ],
-                ["State", s.status || "—"],
+                [t("State"), s.status || "—"],
               ].map(([k, v]) => (
                 <div className="card" key={k}>
                   <p>{k}</p>
@@ -458,7 +532,9 @@ export default function Panels(props: Props & { page: number }) {
             </div>
             <section className="card stack">
               <div className="row">
-                <h3>Charge ceiling · {fmt(s.limit, "%")}</h3>
+                <h3>
+                  {t("Charge ceiling ·")} {fmt(s.limit, "%")}
+                </h3>
                 <input
                   type="range"
                   aria-label="Charge ceiling"
@@ -471,7 +547,7 @@ export default function Panels(props: Props & { page: number }) {
                 {control(
                   "Limit",
                   String(limit),
-                  "Set " + limit + "%",
+                  t("Set {n}%", limit),
                   r.supported,
                   "Set the battery charge limit to " + limit + "%?",
                 )}
@@ -480,18 +556,19 @@ export default function Panels(props: Props & { page: number }) {
                 {!r.supported
                   ? "Requires a supported battery and the installed Polkit helper. "
                   : ""}
-                Reduce display brightness and use Battery saver to extend
-                runtime.
+                {t(
+                  "Reduce display brightness and use Battery saver to extend runtime.",
+                )}
               </p>
-              <button onClick={() => go(1)}>Power profiles</button>
+              <button onClick={() => go(1)}>{t("Power profiles")}</button>
             </section>
-            <h3>Recent samples · every five minutes while open</h3>
+            <h3>{t("Recent samples · every five minutes while open")}</h3>
           </>
         )}
         {page === 6 && (
           <>
             <section className="card">
-              <h3>Root filesystem</h3>
+              <h3>{t("Root filesystem")}</h3>
               <div className="bar">
                 <div
                   style={{
@@ -501,31 +578,32 @@ export default function Panels(props: Props & { page: number }) {
                 />
               </div>
               <p>
-                {fmt(s.disk, " GiB", 1)} used of {fmt(s.size, " GiB", 1)}
+                {fmt(s.disk, " GiB", 1)} {t("used of")} {fmt(s.size, " GiB", 1)}
               </p>
             </section>
             <p>
-              Review the analysis below. Temporary files and orphan packages are
-              reported only.
+              {t(
+                "Review the analysis below. Temporary files and orphan packages are reported only.",
+              )}
             </p>
           </>
         )}
         {page === 7 && (
           <div className="card stack">
-            <h3>System checks</h3>
+            <h3>{t("System checks")}</h3>
             <p>
-              Review failed units, drivers, dependencies and available storage.
-              Resetting failed state clears the user service failure flags
-              without restarting services.
+              {t(
+                "Review failed units, drivers, dependencies and available storage. Resetting failed state clears the user service failure flags without restarting services.",
+              )}
             </p>
             <div className="row">
               {control(
                 "ResetFailed",
                 "",
-                "Reset user failures",
+                t("Reset user failures"),
                 option("reset"),
               )}
-              <button onClick={() => go(6)}>Review storage</button>
+              <button onClick={() => go(6)}>{t("Review storage")}</button>
             </div>
           </div>
         )}
@@ -533,25 +611,25 @@ export default function Panels(props: Props & { page: number }) {
           <>
             <section className="card stack">
               <div className="row">
-                <h3>Configuration history</h3>
-                {control("Backup", "", "Create restore point")}
+                <h3>{t("Configuration history")}</h3>
+                {control("Backup", "", t("Create restore point"))}
               </div>
               <p>
-                Restore local desktop configurations, including removal of files
-                that were absent at backup time. A recovery copy is made first.
-                Export shares only the portable theme.
+                {t(
+                  "Restore local desktop configurations, including removal of files that were absent at backup time. A recovery copy is made first. Export shares only the portable theme.",
+                )}
               </p>
-              {toggle("scheduled", "Back up daily while Ryoku is open")}
+              {toggle("scheduled", t("Back up daily while Ryoku is open"))}
             </section>
             <button onClick={() => go(2)}>
-              Import a portable theme in Theme studio
+              {t("Import a portable theme in Theme studio")}
             </button>
           </>
         )}
         {tab === "Snapshots" && (
           <div className="row">
-            <p>Requires access to the Snapper root configuration.</p>
-            {control("Snapshot", "", "Create snapshot", r.supported)}
+            <p>{t("Requires access to the Snapper root configuration.")}</p>
+            {control("Snapshot", "", t("Create snapshot"), r.supported)}
           </div>
         )}
         {page === 10 && (
@@ -626,9 +704,9 @@ export default function Panels(props: Props & { page: number }) {
           </>
         )}
         {r.text && page !== 10 && tab !== "Power" && <pre>{r.text}</pre>}
-        {r.rows.length > 0 && tab !== "Power" && tab !== "Themes" && (
+        {rows.length > 0 && tab !== "Power" && tab !== "Themes" && (
           <section className="card">
-            {r.rows.map(({ name, info, id }, i) => (
+            {rows.map(({ name, info, id }, i) => (
               <div key={id + i} className="line">
                 <div>
                   <strong>
@@ -652,18 +730,18 @@ export default function Panels(props: Props & { page: number }) {
                 {list && (
                   <>
                     <button onClick={() => view("Details", tab + "/" + id)}>
-                      Details
+                      {t("Details")}
                     </button>
                     {tab === "Aur" ? (
                       <button onClick={() => view("BuildFile", id)}>
-                        Review PKGBUILD
+                        {t("Review PKGBUILD")}
                       </button>
                     ) : (
                       control(
                         (tab === "Flatpak" ? "Flat" : "") +
                           (query ? "Install" : "Remove"),
                         id,
-                        query ? "Install" : "Remove",
+                        query ? t("Install") : t("Remove"),
                         r.supported,
                         (query ? "Install " : "Uninstall ") +
                           id +
@@ -678,7 +756,7 @@ export default function Panels(props: Props & { page: number }) {
                   control(
                     "Terminate",
                     id,
-                    "End",
+                    t("End"),
                     true,
                     "Send SIGTERM to " +
                       name +
@@ -696,7 +774,7 @@ export default function Panels(props: Props & { page: number }) {
                   control(
                     "JoinWifi",
                     id,
-                    "Join",
+                    t("Join"),
                     option("terminal"),
                     "Open NetworkManager to join " + name + " (" + id + ")?",
                   )}{" "}
@@ -705,14 +783,14 @@ export default function Panels(props: Props & { page: number }) {
                     {control(
                       "Connect",
                       id,
-                      "Activate",
+                      t("Activate"),
                       true,
                       "Activate " + name + "?",
                     )}
                     {control(
                       "Disconnect",
                       id,
-                      "Disconnect",
+                      t("Disconnect"),
                       true,
                       "Disconnect " + name + "?",
                     )}
@@ -723,11 +801,11 @@ export default function Panels(props: Props & { page: number }) {
                     {control(
                       "Bond",
                       id,
-                      "Pair",
+                      t("Pair"),
                       r.supported && option("terminal"),
                     )}
-                    {control("Pair", id, "Connect", r.supported)}
-                    {control("Unpair", id, "Disconnect", r.supported)}
+                    {control("Pair", id, t("Connect"), r.supported)}
+                    {control("Unpair", id, t("Disconnect"), r.supported)}
                   </>
                 )}
                 {tab === "Dns" && (
@@ -742,19 +820,21 @@ export default function Panels(props: Props & { page: number }) {
                       )
                     }
                   >
-                    Apply DNS
+                    {t("Apply DNS")}
                   </button>
                 )}
                 {history && (
                   <>
-                    <button onClick={() => view("Verify", id)}>Verify</button>
+                    <button onClick={() => view("Verify", id)}>
+                      {t("Verify")}
+                    </button>
                     <button onClick={() => view("Export", id)}>
-                      Export theme
+                      {t("Export theme")}
                     </button>
                     {control(
                       "Restore",
                       id,
-                      "Restore",
+                      t("Restore"),
                       true,
                       "Replace current files with this version? Files absent from the backup will be removed.",
                     )}
@@ -769,14 +849,14 @@ export default function Panels(props: Props & { page: number }) {
             {control(
               "Clean",
               "cache",
-              "Trim cache",
+              t("Trim cache"),
               option("cache"),
               "Remove old Pacman cache files, retaining three versions?",
             )}
             {control(
               "Clean",
               "journal",
-              "Vacuum logs",
+              t("Vacuum logs"),
               option("journal"),
               "Permanently remove archived system journals older than 14 days?",
             )}
@@ -785,7 +865,7 @@ export default function Panels(props: Props & { page: number }) {
         {native &&
           !loading &&
           !failure &&
-          !r.rows.length &&
+          !rows.length &&
           !r.text &&
           tab &&
           page !== 2 && <p>{t("No entries reported.")}</p>}

@@ -1,6 +1,6 @@
 use super::*;
-use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
+const MAX_CONFIG_BYTES: usize = 1 << 20;
 const PATHS: [&str; 9] = [
     "hypr/hyprland.conf",
     "kitty/kitty.conf",
@@ -62,7 +62,7 @@ struct Backup {
     hash: String,
 }
 fn digest(v: &Files) -> String {
-    format!("{:x}", Sha256::digest(serde_json::to_vec(v).unwrap()))
+    sha256_hex(&serde_json::to_vec(v).unwrap())
 }
 fn base() -> Result<PathBuf> {
     Ok(home()?.join(".config"))
@@ -89,7 +89,7 @@ fn collect(root: &Path, keys: impl IntoIterator<Item = impl AsRef<str>>) -> Resu
         let key = k.as_ref();
         let p = path(root, key)?;
         let value = if p.try_exists().map_err(err)? {
-            if !p.is_file() || p.metadata().map_err(err)?.len() > 1048576 {
+            if !p.is_file() || p.metadata().map_err(err)?.len() > MAX_CONFIG_BYTES as u64 {
                 return Err(format!("Unsafe or large file: {key}"));
             }
             Some(fs::read_to_string(p).map_err(err)?)
@@ -143,7 +143,10 @@ fn load(id: &str) -> Result<Files> {
     let b: Backup =
         serde_json::from_str(&fs::read_to_string(data()?.join("versions").join(id)).map_err(err)?)
             .map_err(err)?;
-    if b.files.values().flatten().any(|v| v.len() > 1048576)
+    if b.files
+        .values()
+        .flatten()
+        .any(|v| v.len() > MAX_CONFIG_BYTES)
         || b.hash != digest(&b.files)
         || b.files.keys().any(|k| !PATHS.contains(&k.as_str()))
     {
@@ -164,6 +167,15 @@ fn commit(root: &Path, files: &Files) -> Result<()> {
 }
 fn transaction(new: Files) -> Result<String> {
     let root = base()?;
+    // Any committed file must remain small enough for the next restore point.
+    for (key, contents) in &new {
+        if contents
+            .as_ref()
+            .is_some_and(|s| s.len() > MAX_CONFIG_BYTES)
+        {
+            return Err(format!("Generated file exceeds 1 MiB: {key}"));
+        }
+    }
     let old = collect(&root, new.keys())?;
     let id = save(old.clone())?;
     if let Err(e) = commit(&root, &new) {
@@ -335,6 +347,18 @@ pub(super) fn query(section: Section, q: &str, r: &mut Report) -> Result<()> {
             parse(&r.text)?;
         }
         Section::Themes => {
+            let current = collect(&base()?, [PATHS[7]]);
+            match current {
+                Ok(mut files) => {
+                    if let Some(saved) = files.remove(PATHS[7]).flatten() {
+                        match parse(&saved) {
+                            Ok(_) => r.saved_theme = Some(saved),
+                            Err(e) => r.text = format!("Cannot load saved theme. {e}"),
+                        }
+                    }
+                }
+                Err(e) => r.text = format!("Cannot load saved theme. {e}"),
+            }
             for (name, cmd) in [
                 ("Hyprland", "hyprctl"),
                 ("Kitty", "kitty"),

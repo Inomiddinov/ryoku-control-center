@@ -6,6 +6,6 @@ Exec=/usr/bin/ryoku-control-center
 TryExec=/usr/bin/ryoku-control-center
 Icon=io.github.ryoku.controlcenter
 Terminal=false
-Categories=System;Settings;Monitor;
+Categories=System;Monitor;
 Keywords=Power;Battery;Network;Desktop;Diagnostics;
 StartupNotify=true

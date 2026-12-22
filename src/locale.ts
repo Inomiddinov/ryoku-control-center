@@ -5,6 +5,341 @@ type Translations = Record<Exclude<Language, "English">, string>;
 
 // English source strings double as message IDs. The compiler checks both translations.
 const messages = {
+  "CPU governors": {
+    "O‘zbekcha": "CPU chastotasini boshqarish",
+    Русский: "Регуляторы частоты ЦП",
+  },
+  "Changing a governor affects all compatible CPU policies. Power services may override it.":
+    {
+      "O‘zbekcha":
+        "O‘zgarish barcha mos CPU siyosatlariga ta’sir qiladi. Quvvat xizmatlari sozlamani o‘zgartirishi mumkin.",
+      Русский:
+        "Изменение затронет все совместимые политики ЦП. Службы питания могут изменить настройку.",
+    },
+  "Review resource usage": {
+    "O‘zbekcha": "Resurs sarfini ko‘rish",
+    Русский: "Показать расход ресурсов",
+  },
+  "Processes owned by your account, ordered by resident memory. CPU is the average since each process started. Ending a process may lose unsaved work.":
+    {
+      "O‘zbekcha":
+        "Jarayonlaringiz RAM sarfi bo‘yicha saralangan. CPU yuklamasi jarayon boshlanganidan beri o‘rtacha hisoblanadi. Jarayonni tugatish saqlanmagan ishni yo‘qotishi mumkin.",
+      Русский:
+        "Ваши процессы упорядочены по занятой памяти. Загрузка ЦП усреднена с момента запуска. При завершении процесса можно потерять несохранённые данные.",
+    },
+  "Manage user entries in ~/.config/autostart. Disabled entries are renamed with a .off suffix.":
+    {
+      "O‘zbekcha":
+        "Avtomatik ishga tushish yozuvlari ~/.config/autostart ichida. O‘chirilgan yozuvlarga .off qo‘shiladi.",
+      Русский:
+        "Записи автозапуска хранятся в ~/.config/autostart. Отключённые записи получают суффикс .off.",
+    },
+  "Changes require the packaged helper and xdg-terminal-exec.": {
+    "O‘zbekcha":
+      "O‘zgartirishlar uchun paketdagi yordamchi dastur va xdg-terminal-exec kerak.",
+    Русский: "Для изменений нужны помощник из пакета и xdg-terminal-exec.",
+  },
+  "Arch repository updates": {
+    "O‘zbekcha": "Arch repozitoriylaridagi yangilanishlar",
+    Русский: "Обновления репозиториев Arch",
+  },
+  "View nearby Wi-Fi networks. Activate saved Wi-Fi and Ethernet profiles in Saved connections. Use Join to enter credentials directly in NetworkManager’s terminal prompt. This requires xdg-terminal-exec.":
+    {
+      "O‘zbekcha":
+        "Yaqindagi Wi-Fi tarmoqlarini ko‘ring. Wi-Fi va Ethernet profillarini saqlangan ulanishlardan yoqing. «Ulanish» tugmasi parolni NetworkManager terminalida kiritish uchun xdg-terminal-exec orqali ishlaydi.",
+      Русский:
+        "Посмотрите доступные сети Wi-Fi. Сохранённые профили Wi-Fi и Ethernet можно активировать в разделе подключений. Кнопка «Подключиться» откроет терминал NetworkManager для ввода пароля через xdg-terminal-exec.",
+    },
+  "Saved connections": {
+    "O‘zbekcha": "Saqlangan ulanishlar",
+    Русский: "Сохранённые подключения",
+  },
+  "DNS profile": { "O‘zbekcha": "DNS profili", Русский: "Профиль DNS" },
+  "Address families without a server use automatic DNS. Reconnect after saving.":
+    {
+      "O‘zbekcha":
+        "Server kiritilmagan IP versiyasi avtomatik DNS ishlatadi. Saqlagach, qayta ulaning.",
+      Русский:
+        "Для версии IP без сервера DNS выбирается автоматически. После сохранения подключитесь заново.",
+    },
+  "Scan for nearby devices. Pairing opens a terminal.": {
+    "O‘zbekcha":
+      "Yaqindagi qurilmalarni qidiring. Juftlash uchun terminal ochiladi.",
+    Русский: "Поиск устройств поблизости. Для сопряжения откроется терминал.",
+  },
+  "Charge ceiling ·": {
+    "O‘zbekcha": "Quvvatlash chegarasi ·",
+    Русский: "Предел заряда ·",
+  },
+  "Reduce display brightness and use Battery saver to extend runtime.": {
+    "O‘zbekcha":
+      "Batareya uzoqroq yetishi uchun ekran yorqinligini pasaytiring va tejash rejimini yoqing.",
+    Русский:
+      "Уменьшите яркость и включите энергосбережение, чтобы продлить работу от батареи.",
+  },
+  "Power profiles": {
+    "O‘zbekcha": "Quvvat rejimlari",
+    Русский: "Профили питания",
+  },
+  "Recent samples · every five minutes while open": {
+    "O‘zbekcha": "So‘nggi o‘lchovlar · ilova ochiqligida har besh daqiqada",
+    Русский: "Последние измерения · каждые пять минут, пока приложение открыто",
+  },
+  "Root filesystem": {
+    "O‘zbekcha": "Ildiz fayl tizimi",
+    Русский: "Корневая файловая система",
+  },
+  "used of": { "O‘zbekcha": "ishlatilgan, jami", Русский: "занято из" },
+  "Review the analysis below. Temporary files and orphan packages are reported only.":
+    {
+      "O‘zbekcha":
+        "Quyidagi tahlilni ko‘ring. Vaqtinchalik fayllar va keraksiz bog‘liqliklar faqat ro‘yxatda ko‘rsatiladi.",
+      Русский:
+        "Проверьте результаты ниже. Временные файлы и осиротевшие пакеты только перечислены.",
+    },
+  "System checks": {
+    "O‘zbekcha": "Tizim tekshiruvlari",
+    Русский: "Проверки системы",
+  },
+  "Review failed units, drivers, dependencies and available storage. Resetting failed state clears the user service failure flags without restarting services.":
+    {
+      "O‘zbekcha":
+        "Xatoli xizmatlar, drayverlar, bog‘liqliklar va bo‘sh joyni tekshiring. Xato belgilarini tozalash foydalanuvchi xizmatlarini qayta ishga tushirmaydi.",
+      Русский:
+        "Проверьте сбои служб, драйверы, зависимости и свободное место. Сброс снимает отметки о сбоях без перезапуска служб пользователя.",
+    },
+  "Review storage": {
+    "O‘zbekcha": "Diskni ko‘rish",
+    Русский: "Проверить диск",
+  },
+  "Configuration history": {
+    "O‘zbekcha": "Sozlamalar tarixi",
+    Русский: "История настроек",
+  },
+  "Restore local desktop configurations, including removal of files that were absent at backup time. A recovery copy is made first. Export shares only the portable theme.":
+    {
+      "O‘zbekcha":
+        "Mahalliy sozlamalarni tiklashda nusxa olingan paytda mavjud bo‘lmagan fayllar o‘chiriladi. Avval zaxira yaratiladi. Faqat mavzu eksport qilinadi.",
+      Русский:
+        "При восстановлении настроек удаляются файлы, которых не было на момент копирования. Сначала создаётся резервная копия. Экспортируется только тема.",
+    },
+  "Import a portable theme in Theme studio": {
+    "O‘zbekcha": "Mavzular bo‘limida mavzuni import qilish",
+    Русский: "Импортировать тему в студии тем",
+  },
+  "Requires access to the Snapper root configuration.": {
+    "O‘zbekcha": "Snapper root sozlamalariga kirish talab qilinadi.",
+    Русский: "Требуется доступ к конфигурации root в Snapper.",
+  },
+  "Review PKGBUILD": {
+    "O‘zbekcha": "PKGBUILD faylini ko‘rish",
+    Русский: "Проверить PKGBUILD",
+  },
+  "Apply DNS": { "O‘zbekcha": "DNS’ni qo‘llash", Русский: "Применить DNS" },
+  Verify: { "O‘zbekcha": "Tekshirish", Русский: "Проверить" },
+  "Export theme": {
+    "O‘zbekcha": "Mavzuni eksport qilish",
+    Русский: "Экспортировать тему",
+  },
+  "Theme studio": { "O‘zbekcha": "Mavzular studiyasi", Русский: "Студия тем" },
+  "Choose a palette and fine-tune your desktop.": {
+    "O‘zbekcha": "Ranglarni tanlang va ish stolini sozlang.",
+    Русский: "Выберите палитру и настройте рабочий стол.",
+  },
+  Import: { "O‘zbekcha": "Import qilish", Русский: "Импорт" },
+  Export: { "O‘zbekcha": "Eksport qilish", Русский: "Экспорт" },
+  "Use a nonblank name with letters, numbers, spaces, dots, underscores or hyphens.":
+    {
+      "O‘zbekcha":
+        "Nom bo‘sh bo‘lmasin. Lotin harflari, raqam, bo‘sh joy, nuqta, pastki chiziq va defisdan foydalaning.",
+      Русский:
+        "Введите непустое имя из латинских букв, цифр, пробелов, точек, подчёркиваний или дефисов.",
+    },
+  "Colors & layout": {
+    "O‘zbekcha": "Ranglar va joylashuv",
+    Русский: "Цвета и расположение",
+  },
+  "Desktop integration": {
+    "O‘zbekcha": "Ish stoli bilan integratsiya",
+    Русский: "Интеграция с рабочим столом",
+  },
+  "Use installed names. Choose which configurations to write.": {
+    "O‘zbekcha":
+      "O‘rnatilgan nomlardan foydalaning. Qaysi sozlamalarni yozishni tanlang.",
+    Русский:
+      "Используйте названия установленных компонентов. Выберите настройки для записи.",
+  },
+  "Ryoku saves a recovery copy before writing. Restart affected apps after applying.":
+    {
+      "O‘zbekcha":
+        "Ryoku yozishdan oldin zaxira yaratadi. So‘ng tegishli ilovalarni qayta ishga tushiring.",
+      Русский:
+        "Перед записью Ryoku создаёт резервную копию. Затем перезапустите затронутые приложения.",
+    },
+  "Apply theme": { "O‘zbekcha": "Mavzuni qo‘llash", Русский: "Применить тему" },
+  Wallpaper: { "O‘zbekcha": "Fon rasmi", Русский: "Обои" },
+  "Requires swww and images in ~/Pictures/Wallpapers.": {
+    "O‘zbekcha": "swww va ~/Pictures/Wallpapers ichidagi rasmlar kerak.",
+    Русский: "Нужны swww и изображения в ~/Pictures/Wallpapers.",
+  },
+  "Choose image": {
+    "O‘zbekcha": "Rasm tanlash",
+    Русский: "Выбрать изображение",
+  },
+  "Set wallpaper": {
+    "O‘zbekcha": "Fon rasmini o‘rnatish",
+    Русский: "Установить обои",
+  },
+  "Linux assistant": {
+    "O‘zbekcha": "Linux yordamchisi",
+    Русский: "Помощник Linux",
+  },
+  "Ask about errors, shell commands or performance. Answers are plain text. Nothing runs automatically.":
+    {
+      "O‘zbekcha":
+        "Xatolar, terminal buyruqlari yoki unumdorlik haqida so‘rang. Javob oddiy matn shaklida beriladi. Buyruqlar avtomatik bajarilmaydi.",
+      Русский:
+        "Задайте вопрос об ошибках, командах или производительности. Ответ приходит текстом. Команды автоматически не выполняются.",
+    },
+  "Store in keyring": {
+    "O‘zbekcha": "Kalitlar omboriga saqlash",
+    Русский: "Сохранить в связке ключей",
+  },
+  "Forget key": { "O‘zbekcha": "Kalitni o‘chirish", Русский: "Удалить ключ" },
+  "Append recent user journal warnings for review": {
+    "O‘zbekcha":
+      "Tekshirish uchun jurnaldagi so‘nggi ogohlantirishlarni qo‘shish",
+    Русский:
+      "Добавить для проверки последние предупреждения из журнала пользователя",
+  },
+  "I reviewed the text above and approve sending it to": {
+    "O‘zbekcha":
+      "Yuqoridagi matnni tekshirdim va quyidagi manzilga yuborishga roziman —",
+    Русский: "Я проверил текст и разрешаю его отправку в",
+  },
+  ". Automatic filtering can miss secrets.": {
+    "O‘zbekcha":
+      ". Avtomatik filtr maxfiy ma’lumotlarni o‘tkazib yuborishi mumkin.",
+    Русский:
+      ". Автоматический фильтр может пропустить конфиденциальные данные.",
+  },
+  Power: { "O‘zbekcha": "Quvvat", Русский: "Питание" },
+  Processes: { "O‘zbekcha": "Jarayonlar", Русский: "Процессы" },
+  Startup: { "O‘zbekcha": "Avtomatik ishga tushirish", Русский: "Автозапуск" },
+  History: { "O‘zbekcha": "Tarix", Русский: "История" },
+  "Wi-Fi scan": { "O‘zbekcha": "Wi-Fi qidirish", Русский: "Поиск Wi-Fi" },
+  "Restore points": {
+    "O‘zbekcha": "Tiklash nuqtalari",
+    Русский: "Точки восстановления",
+  },
+  Gaming: { "O‘zbekcha": "O‘yin", Русский: "Игровой" },
+  Balanced: { "O‘zbekcha": "Muvozanatli", Русский: "Сбалансированный" },
+  "Battery saver": {
+    "O‘zbekcha": "Quvvat tejash",
+    Русский: "Энергосбережение",
+  },
+  "Active profile": { "O‘zbekcha": "Faol rejim", Русский: "Активный профиль" },
+  Use: { "O‘zbekcha": "Qo‘llash", Русский: "Применить" },
+  "Update user Flatpaks": {
+    "O‘zbekcha": "Foydalanuvchi Flatpak’larini yangilash",
+    Русский: "Обновить Flatpak пользователя",
+  },
+  "Full system upgrade": {
+    "O‘zbekcha": "Tizimni to‘liq yangilash",
+    Русский: "Обновить всю систему",
+  },
+  "Turn on": { "O‘zbekcha": "Yoqish", Русский: "Включить" },
+  "Turn off": { "O‘zbekcha": "O‘chirish", Русский: "Выключить" },
+  "Scan for 10 seconds": {
+    "O‘zbekcha": "10 soniya qidirish",
+    Русский: "Искать 10 секунд",
+  },
+  Charge: { "O‘zbekcha": "Quvvat", Русский: "Заряд" },
+  "Battery health": {
+    "O‘zbekcha": "Batareya holati",
+    Русский: "Состояние батареи",
+  },
+  Cycles: { "O‘zbekcha": "Sikllar", Русский: "Циклы" },
+  Consumption: { "O‘zbekcha": "Sarf", Русский: "Расход" },
+  Remaining: { "O‘zbekcha": "Qolgan vaqt", Русский: "Осталось" },
+  State: { "O‘zbekcha": "Holat", Русский: "Состояние" },
+  "Set {n}%": { "O‘zbekcha": "{n}% ga sozlash", Русский: "Установить {n}%" },
+  "Reset user failures": {
+    "O‘zbekcha": "Xato belgilarini tozalash",
+    Русский: "Сбросить сбои пользователя",
+  },
+  "Create restore point": {
+    "O‘zbekcha": "Tiklash nuqtasini yaratish",
+    Русский: "Создать точку восстановления",
+  },
+  "Back up daily while Ryoku is open": {
+    "O‘zbekcha": "Ryoku ochiqligida har kuni nusxa olish",
+    Русский: "Ежедневное копирование при открытом Ryoku",
+  },
+  "Create snapshot": {
+    "O‘zbekcha": "Oniy nusxa yaratish",
+    Русский: "Создать снимок",
+  },
+  End: { "O‘zbekcha": "Tugatish", Русский: "Завершить" },
+  Join: { "O‘zbekcha": "Ulanish", Русский: "Подключиться" },
+  Activate: { "O‘zbekcha": "Faollashtirish", Русский: "Активировать" },
+  Disconnect: { "O‘zbekcha": "Uzish", Русский: "Отключить" },
+  Pair: { "O‘zbekcha": "Juftlash", Русский: "Сопряжение" },
+  Connect: { "O‘zbekcha": "Ulanish", Русский: "Подключить" },
+  Restore: { "O‘zbekcha": "Tiklash", Русский: "Восстановить" },
+  "Trim cache": { "O‘zbekcha": "Keshni qisqartirish", Русский: "Очистить кеш" },
+  "Vacuum logs": {
+    "O‘zbekcha": "Eski jurnallarni tozalash",
+    Русский: "Очистить старые журналы",
+  },
+  Background: { "O‘zbekcha": "Fon", Русский: "Фон" },
+  Text: { "O‘zbekcha": "Matn", Русский: "Текст" },
+  Accent: { "O‘zbekcha": "Ajratish rangi", Русский: "Акцент" },
+  "Window animations": {
+    "O‘zbekcha": "Oyna animatsiyalari",
+    Русский: "Анимация окон",
+  },
+  "Super + Shift + F for fullscreen": {
+    "O‘zbekcha": "To‘liq ekran uchun Super + Shift + F",
+    Русский: "Полный экран по Super + Shift + F",
+  },
+  "Working…": { "O‘zbekcha": "Bajarilmoqda…", Русский: "Выполняется…" },
+  "Send reviewed text": {
+    "O‘zbekcha": "Tekshirilgan matnni yuborish",
+    Русский: "Отправить проверенный текст",
+  },
+  "Loaded for preview": {
+    "O‘zbekcha": "Ko‘rib chiqish uchun yuklandi",
+    Русский: "Загружено для предпросмотра",
+  },
+  "Choose a valid Ryoku theme JSON file under 8 KiB.": {
+    "O‘zbekcha": "8 KiB dan oshmaydigan Ryoku mavzu JSON faylini tanlang.",
+    Русский: "Выберите корректный JSON темы Ryoku до 8 КиБ.",
+  },
+  "Cannot load saved theme.": {
+    "O‘zbekcha": "Saqlangan mavzuni yuklab bo‘lmadi.",
+    Русский: "Не удалось загрузить сохранённую тему.",
+  },
+
+  "Installed packages": {
+    "O‘zbekcha": "O‘rnatilgan paketlar",
+    Русский: "Установленные пакеты",
+  },
+  "Filter installed packages": {
+    "O‘zbekcha": "O‘rnatilgan paketlarni qidirish",
+    Русский: "Поиск по установленным пакетам",
+  },
+  Previous: { "O‘zbekcha": "Oldingi", Русский: "Назад" },
+  Next: { "O‘zbekcha": "Keyingi", Русский: "Далее" },
+  "Search repositories": {
+    "O‘zbekcha": "Repozitoriylardan qidirish",
+    Русский: "Поиск в репозиториях",
+  },
+  Search: { "O‘zbekcha": "Qidirish", Русский: "Поиск" },
+  Install: { "O‘zbekcha": "O‘rnatish", Русский: "Установить" },
+  Remove: { "O‘zbekcha": "O‘chirish", Русский: "Удалить" },
+  Details: { "O‘zbekcha": "Batafsil", Русский: "Подробности" },
+
   "Close navigation": {
     "O‘zbekcha": "Menyuni yopish",
     Русский: "Закрыть меню",
@@ -128,10 +463,6 @@ const messages = {
   },
   Kernel: { "O‘zbekcha": "Yadro", Русский: "Ядро" },
   Swap: { "O‘zbekcha": "Almashuv xotirasi", Русский: "Подкачка" },
-  "Root filesystem": {
-    "O‘zbekcha": "Ildiz fayl tizimi",
-    Русский: "Корневая файловая система",
-  },
   "Disk health": { "O‘zbekcha": "Disk holati", Русский: "Состояние диска" },
   "View SMART in Diagnostics": {
     "O‘zbekcha": "Diagnostikada SMART ma’lumotlarini ko‘rish",

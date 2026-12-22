@@ -1,7 +1,9 @@
+import { translator } from "./locale";
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { native, inspect, change, type Props } from "./api";
 export default function Assistant({ prefs, set }: Props) {
+  const tr = translator(prefs.lang);
   const [p, provider] = useState("Ollama"),
     [endpoint, url] = useState(""),
     [model, modelName] = useState(""),
@@ -25,9 +27,9 @@ export default function Assistant({ prefs, set }: Props) {
   return (
     <section className="card stack">
       <div className="row">
-        <h2>Linux assistant</h2>
+        <h2>{tr("Linux assistant")}</h2>
         <label className="flex items-center gap-3">
-          Enable assistant
+          {tr("Enable assistant")}
           <input
             type="checkbox"
             checked={prefs.ai}
@@ -36,8 +38,9 @@ export default function Assistant({ prefs, set }: Props) {
         </label>
       </div>
       <p>
-        Ask about errors, shell commands or performance. Answers are plain text.
-        Nothing runs automatically.
+        {tr(
+          "Ask about errors, shell commands or performance. Answers are plain text. Nothing runs automatically.",
+        )}
       </p>
       {prefs.ai && (
         <fieldset
@@ -87,7 +90,7 @@ export default function Assistant({ prefs, set }: Props) {
                   run(() => change("SaveKey", p, endpoint + "\n" + key))
                 }
               >
-                Store in keyring
+                {tr("Store in keyring")}
               </button>
               <button
                 onClick={() => {
@@ -95,7 +98,7 @@ export default function Assistant({ prefs, set }: Props) {
                     run(() => change("ForgetKey", p, endpoint + "\n"));
                 }}
               >
-                Forget key
+                {tr("Forget key")}
               </button>
             </div>
           )}
@@ -114,7 +117,7 @@ export default function Assistant({ prefs, set }: Props) {
               })
             }
           >
-            Append recent user journal warnings for review
+            {tr("Append recent user journal warnings for review")}
           </button>
         </fieldset>
       )}
@@ -127,13 +130,13 @@ export default function Assistant({ prefs, set }: Props) {
               checked={consent}
               onChange={(e) => allow(e.target.checked)}
             />
-            I reviewed the text above and approve sending it to{" "}
+            {tr("I reviewed the text above and approve sending it to")}{" "}
             {p === "Custom"
               ? endpoint
               : p === "Ollama"
                 ? "local Ollama on port 11434"
                 : p}
-            . Automatic filtering can miss secrets.
+            {tr(". Automatic filtering can miss secrets.")}
           </label>
           <button
             disabled={!native || busy || !model || !prompt || !consent}
@@ -150,7 +153,7 @@ export default function Assistant({ prefs, set }: Props) {
               )
             }
           >
-            {busy ? "Working…" : "Send reviewed text"}
+            {busy ? tr("Working…") : tr("Send reviewed text")}
           </button>
           {result && <pre>{result}</pre>}
         </>

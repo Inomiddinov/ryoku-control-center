@@ -1,6 +1,5 @@
 use super::*;
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 pub(super) fn redact(s: &str) -> String {
     let sensitive=regex::Regex::new(r"(?i)(bearer|password|passwd|session|secret|token|cookie|api[-_ ]?key|authorization|private.key|sk-[a-z0-9]|AIza)").unwrap();
     let identifiers=regex::Regex::new(r"(?i)(/home/[^/\s]+|[\w.+-]+@[\w.-]+|(?:\d{1,3}\.){3}\d{1,3}|(?:[a-f\d]{1,4}:){2,}[a-f:\d]+|https?://\S+|[a-z0-9_-]{36,})").unwrap();
@@ -37,7 +36,7 @@ fn target(p: &str, url: &str) -> Result<(String, String)> {
             ))
         }
     };
-    Ok((err(u), format!("{p}-{:x}", Sha256::digest(u.as_bytes()))))
+    Ok((err(u), format!("{p}-{}", sha256_hex(u.as_bytes()))))
 }
 pub(super) fn secret(a: Action, p: &str, x: &str) -> Result<String> {
     let (url, key) = x.split_once('\n').ok_or("Missing key input")?;

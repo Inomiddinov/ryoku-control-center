@@ -1,13 +1,21 @@
 name: Prepare Linux release artifacts
 on:
   workflow_dispatch:
+  push:
+    branches: ['release/v*']
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+  CARGO_BUILD_JOBS: 3
 permissions:
   contents: read
 jobs:
   checks:
     uses: ./.github/workflows/linux.yml
   appimage:
-    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -25,20 +33,30 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - run: bash scripts/appimage.sh
+      - name: Inspect portable executable
+        run: |
+          cd dist-packages/appimage
+          sha256sum -c SHA256SUMS
+          ./*.AppImage --appimage-extract > /dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/bin/ryoku-control-center
+          rm -rf squashfs-root
       - uses: actions/upload-artifact@v4
         with:
           name: ryoku-appimage-x86_64
           path: dist-packages/appimage/
           if-no-files-found: error
   arch:
-    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     container: archlinux:base-devel
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
     steps:
       - name: Install Arch build dependencies in disposable container
         run: |
-          pacman -Syu --needed --noconfirm git rust nodejs npm webkit2gtk-4.1 gtk3 libsoup3 polkit procps-ng util-linux desktop-file-utils
+          pacman -Syu --needed --noconfirm git rust nodejs npm pkgconf webkit2gtk-4.1 gtk3 libsoup3 polkit procps-ng util-linux desktop-file-utils
           useradd -m builder
       - uses: actions/checkout@v4
         with:
@@ -47,10 +65,59 @@ jobs:
         run: |
           cp -a . /home/builder/source
           chown -R builder:builder /home/builder/source
-          runuser -u builder -- bash -c 'cd /home/builder/source && bash scripts/arch.sh'
+          runuser -u builder -- env HOME=/home/builder bash -c 'cd /home/builder/source && bash scripts/arch.sh'
           cp -a /home/builder/source/dist-packages .
+          cd dist-packages/arch
+          sha256sum -c SHA256SUMS
+          pacman -Qip ./*.pkg.tar.zst
+          bsdtar -tf ./*.pkg.tar.zst > /tmp/contents
+          grep -Fx usr/bin/ryoku-control-center /tmp/contents
+          grep -Fx usr/lib/ryoku/ryoku-helper /tmp/contents
       - uses: actions/upload-artifact@v4
         with:
           name: ryoku-arch-x86_64
           path: dist-packages/arch/
           if-no-files-found: error
+  publish:
+    needs: [checks, appimage, arch]
+    if: github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish] ')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ryoku-*
+          path: artifacts
+      - name: Verify and publish matching packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=${GITHUB_REF_NAME#release/}
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${tag#v}
+          mkdir release
+          for kind in appimage arch; do
+            (cd "artifacts/ryoku-$kind-x86_64" && sha256sum -c SHA256SUMS)
+          done
+          cp "artifacts/ryoku-appimage-x86_64/ryoku-control-center-$version-x86_64.AppImage" release/
+          cp "artifacts/ryoku-arch-x86_64/ryoku-control-center-$version-1-x86_64.pkg.tar.zst" release/
+          cd release
+          sha256sum *.AppImage *.pkg.tar.zst > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cat > notes.md <<'NOTES'
+          Linux x86-64 testing release for Arch Linux and CachyOS.
+
+          - Theme Studio restores the last applied theme and checks generated file sizes before writing.
+          - Installed packages now have a local filter and pagination. Power profile changes refresh immediately.
+          - Expanded Uzbek and Russian translations and updated the Rust and frontend build tools.
+
+          Download one package and SHA256SUMS into the same directory. Run `sha256sum --ignore-missing -c SHA256SUMS` and check that the selected file passes.
+
+          For the portable build, make the AppImage executable and launch it as your normal user. For the Arch package, install with `sudo pacman -U ./ryoku-control-center-*.pkg.tar.zst`. Only the Arch package installs the Polkit helper. Test on a disposable desktop first. Hardware controls and privileged actions still need device testing.
+          NOTES
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Ryoku Control Center $tag" --notes-file notes.md *.AppImage *.pkg.tar.zst SHA256SUMS
+          gh release edit "$tag" --draft=false

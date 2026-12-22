@@ -1,27 +1,27 @@
 [package]
 name="ryoku-control-center"
-version="0.1.0"
+version="0.1.1"
 edition="2021"
 license="GPL-3.0-only"
 default-run="ryoku-control-center"
 
 [features]
-default=["desktop"]
-desktop=["dep:tauri","dep:tauri-build"]
+default= ["desktop"]
+desktop= ["dep:tauri", "dep:tauri-build"]
 
 [build-dependencies]
-tauri-build={version="2",optional=true}
+tauri-build= {version="2",optional=true, features = [] }
 
 [dependencies]
-tauri={version="2",optional=true,features=[]}
-serde={version="1",features=["derive"]}
+tauri= {version="2",optional=true,features= [] }
+serde= {version="1",features= ["derive"] }
 serde_json="1"
-sha2="0.10"
+sha2="0.11.3"
 regex="1"
 tempfile="3"
-rusqlite={version="0.37",features=["bundled"]}
-ureq={version="3",default-features=false,features=["json","rustls-no-provider","rustls-webpki-roots"]}
-rustls={version="0.23",default-features=false,features=["ring","std","tls12"]}
+rusqlite= {version="0.44.0",features= ["bundled"] }
+ureq= {version="3",default-features=false,features= ["json", "rustls-no-provider", "rustls-webpki-roots"] }
+rustls= {version="0.23",default-features=false,features= ["ring", "std", "tls12"] }
 
 [profile.release]
 lto="thin"

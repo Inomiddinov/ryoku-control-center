@@ -1,3 +1,4 @@
+import { installedPage } from "./packages";
 import { describe, it, expect } from "vitest";
 import { parseTheme, themes } from "./Themes";
 import { fmt, percent, duration, speed } from "./api";
@@ -24,10 +25,29 @@ describe("theme exchange", () => {
       { targets: ["../x"] },
       { font: "x\nexec=evil" },
       { border: 80 },
+      { font: "   " },
+      { icons: "" },
       { accent: "url(x)" },
     ])
       expect(() =>
         parseTheme(JSON.stringify({ ...themes[0], ...unsafe })),
       ).toThrow();
+  });
+});
+
+describe("installed packages", () => {
+  const rows = Array.from({ length: 151 }, (_, i) => ({
+    id: "pkg-" + i,
+    name: "App " + i,
+    info: "1.0",
+  }));
+  it("keeps the last page reachable and handles an uninstall", () => {
+    expect(installedPage(rows, "", 3).rows).toEqual([rows[150]]);
+    expect(installedPage(rows.slice(0, -1), "", 3).index).toBe(2);
+  });
+  it("filters by package or app name across every page", () => {
+    for (const filter of ["PKG-150", " app 150 "])
+      expect(installedPage(rows, filter, 3).rows).toEqual([rows[150]]);
+    expect(installedPage(rows, "missing", 1).count).toBe(0);
   });
 });

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { translator } from "./locale";
+import { useEffect, useRef, useState } from "react";
 import { Check, Download, Upload, Paintbrush } from "lucide-react";
 import { native, type Report } from "./api";
 export type Perform = (
@@ -40,8 +41,9 @@ export function parseTheme(raw: string) {
     input.targets.length > 6 ||
     !input.targets.every((v: string) => targets.includes(v)) ||
     !["bg", "fg", "accent"].every((k) => /^#[a-f0-9]{6}$/i.test(input[k])) ||
-    !["name", "gtk", "font", "icons", "cursor"].every((k) =>
-      /^[a-z0-9 ._-]{1,64}$/i.test(input[k]),
+    !["name", "gtk", "font", "icons", "cursor"].every(
+      (k) =>
+        input[k].trim().length > 0 && /^[a-z0-9 ._-]{1,64}$/i.test(input[k]),
     ) ||
     !Number.isInteger(input.border) ||
     !Number.isInteger(input.gaps) ||
@@ -63,27 +65,46 @@ export function download(text: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }
 export default function Themes({
+  lang,
   r,
   perform,
 }: {
+  lang: Parameters<typeof translator>[0];
   r: Report;
   perform: Perform;
 }) {
-  const [t, edit] = useState(themes[0]),
+  const tr = translator(lang);
+  const [t, setTheme] = useState(themes[0]),
     [msg, note] = useState(""),
     [wall, pick] = useState("");
+  const touched = useRef(false);
+  const edit = (next: typeof t) => {
+    touched.current = true;
+    setTheme(next);
+  };
+  useEffect(() => {
+    if (!r.saved_theme || touched.current) return;
+    try {
+      setTheme(parseTheme(r.saved_theme));
+    } catch {
+      note(tr("Cannot load saved theme."));
+    }
+  }, [r.saved_theme]);
+  const validLabels = [t.font, t.gtk, t.icons, t.cursor].every(
+    (v) => v.trim().length > 0 && /^[a-z0-9 ._-]{1,64}$/i.test(v),
+  );
   const change = (p: Partial<typeof t>) => edit({ ...t, ...p });
   const active = t.targets.filter((s) => r.options.includes(s));
   return (
     <>
       <div className="row">
         <div>
-          <h2>Theme studio</h2>
-          <p>Choose a palette and fine-tune your desktop.</p>
+          <h2>{tr("Theme studio")}</h2>
+          <p>{tr("Choose a palette and fine-tune your desktop.")}</p>
         </div>
         <div className="flex gap-2">
           <label className="file flex gap-2 items-center focus-within:ring-2">
-            <Upload size={16} /> Import
+            <Upload size={16} /> {tr("Import")}
             <input
               className="sr-only"
               type="file"
@@ -94,14 +115,17 @@ export default function Themes({
                   try {
                     if (f.size > 8192) throw Error("Too large");
                     edit(parseTheme(await f.text()));
-                    note("Loaded for preview");
+                    note(tr("Loaded for preview"));
                   } catch {
-                    note("Choose a valid Ryoku theme JSON file under 8 KiB.");
+                    note(
+                      tr("Choose a valid Ryoku theme JSON file under 8 KiB."),
+                    );
                   }
               }}
             />
           </label>
           <button
+            disabled={!validLabels}
             onClick={() =>
               native
                 ? perform(
@@ -113,11 +137,18 @@ export default function Themes({
             }
           >
             <Download />
-            Export
+            {tr("Export")}
           </button>
         </div>
       </div>
       {msg && <p role="status">{msg}</p>}
+      {!validLabels && (
+        <p role="alert">
+          {tr(
+            "Use a nonblank name with letters, numbers, spaces, dots, underscores or hyphens.",
+          )}
+        </p>
+      )}
       <div className="palettes">
         {themes.map((p) => (
           <button
@@ -185,10 +216,10 @@ export default function Themes({
       </div>
       <div className="grid2">
         <section className="card">
-          <h3>Colors & layout</h3>
+          <h3>{tr("Colors & layout")}</h3>
           {(["bg", "fg", "accent"] as const).map((k, i) => (
             <label className="line" key={k}>
-              {["Background", "Text", "Accent"][i]}
+              {[tr("Background"), tr("Text"), tr("Accent")][i]}
               <input
                 type="color"
                 value={t[k]}
@@ -211,8 +242,8 @@ export default function Themes({
           {(["animations", "binding"] as const).map((k) => (
             <label className="line" key={k}>
               {k === "animations"
-                ? "Window animations"
-                : "Super + Shift + F for fullscreen"}
+                ? tr("Window animations")
+                : tr("Super + Shift + F for fullscreen")}
               <input
                 type="checkbox"
                 checked={t[k]}
@@ -222,7 +253,7 @@ export default function Themes({
           ))}
         </section>
         <section className="card">
-          <h3>Desktop integration</h3>
+          <h3>{tr("Desktop integration")}</h3>
           {(["font", "gtk", "icons", "cursor"] as const).map((k) => (
             <label key={k} className="line capitalize">
               {k}
@@ -234,7 +265,7 @@ export default function Themes({
             </label>
           ))}
           <p className="my-3">
-            Use installed names. Choose which configurations to write.
+            {tr("Use installed names. Choose which configurations to write.")}
           </p>
           <div className="flex gap-2 flex-wrap">
             {targets.map((k) => (
@@ -258,12 +289,13 @@ export default function Themes({
       </div>
       <div className="row">
         <small>
-          Ryoku saves a recovery copy before writing. Restart affected apps
-          after applying.
+          {tr(
+            "Ryoku saves a recovery copy before writing. Restart affected apps after applying.",
+          )}
         </small>
         <button
           className="primary"
-          disabled={!native || !active.length}
+          disabled={!native || !active.length || !validLabels}
           onClick={() =>
             perform(
               "Theme",
@@ -272,20 +304,20 @@ export default function Themes({
             )
           }
         >
-          Apply theme
+          {tr("Apply theme")}
         </button>
       </div>
       <div className="card row">
         <div>
-          <h3>Wallpaper</h3>
-          <p>Requires swww and images in ~/Pictures/Wallpapers.</p>
+          <h3>{tr("Wallpaper")}</h3>
+          <p>{tr("Requires swww and images in ~/Pictures/Wallpapers.")}</p>
         </div>
         <select
           aria-label="Wallpaper"
           value={wall}
           onChange={(e) => pick(e.target.value)}
         >
-          <option value="">Choose image</option>
+          <option value="">{tr("Choose image")}</option>
           {r.rows.map((k) => (
             <option key={k.id}>{k.id}</option>
           ))}
@@ -296,7 +328,7 @@ export default function Themes({
             perform("Wallpaper", "Set " + wall + " as wallpaper?", wall)
           }
         >
-          Set wallpaper
+          {tr("Set wallpaper")}
         </button>
       </div>
     </>

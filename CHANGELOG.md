@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.1
+
+- Reject generated configuration files above 1 MiB before making changes. Restore the saved theme on opening Theme Studio and reject whitespace-only labels.
+- Refresh the power profile after switching. Filter and page through installed packages independently of repository searches.
+- Expand Russian and Uzbek UI translations.
+- Update rusqlite, sha2, TypeScript build tooling and the Tailwind PostCSS plugin.
+- Verify and publish AppImage and Arch packages with a shared SHA256SUMS manifest.
+
+## 0.1.0
 
 Initial development version for Arch Linux and CachyOS on x86_64.
 

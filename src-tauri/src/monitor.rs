@@ -91,6 +91,9 @@ pub struct Monitor {
     logged: u64,
 }
 impl Monitor {
+    pub fn invalidate_profile(&mut self) {
+        self.slow = None;
+    }
     pub fn sample(&mut self) -> Result<Value> {
         let now = Instant::now();
         let elapsed = self
