@@ -20,7 +20,8 @@ optdepends=(
   'iproute2: route diagnostics'
   'smartmontools: device health inspection'
 )
-options=('!debug')
+# Avoid GCC LTO objects in bundled native dependencies linked by rust-lld.
+options=('!debug' '!lto')
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=("${RYOKU_SOURCE_SHA256:?Run bash scripts/arch.sh from the source checkout}")
 
