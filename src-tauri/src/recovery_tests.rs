@@ -41,13 +41,31 @@ fn fixture() {
     assert_eq!(dirs(data().unwrap().join("exports")).len(), 1);
     change_inner(Action::Theme, &raw.to_string(), "", true).unwrap();
     assert!(read(&kitty).contains("background #112233"));
+    let saved = inspect_inner(Section::Themes, "")
+        .unwrap()
+        .saved_theme
+        .unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&saved).unwrap(),
+        raw
+    );
     inspect_inner(Section::Verify, &id).unwrap();
     change_inner(Action::Restore, &id, "", true).unwrap();
-    assert_eq!(fs::read_to_string(kitty).unwrap(), "# original\n");
+    assert_eq!(fs::read_to_string(&kitty).unwrap(), "# original\n");
     assert!(!root.join(".config/ryoku/theme.json").exists());
     let file = root.join(".local/share/ryoku/versions").join(&id);
     fs::write(&file, read(&file).replace("original", "tampered")).unwrap();
     assert!(change_inner(Action::Restore, &id, "", true).is_err());
+    // A theme must never push the current config over the restore limit.
+    let oversized = "#".repeat(1 << 20);
+    fs::write(&kitty, &oversized).unwrap();
+    let before = dirs(data().unwrap().join("versions")).len();
+    assert!(change_inner(Action::Theme, &raw.to_string(), "", true)
+        .unwrap_err()
+        .contains("1 MiB"));
+    assert_eq!(fs::read_to_string(&kitty).unwrap(), oversized);
+    assert_eq!(dirs(data().unwrap().join("versions")).len(), before);
+    assert!(!root.join(".config/ryoku/theme.json").exists());
     history("Package", "roundtrip").unwrap();
     assert!(events("Package").unwrap().contains("roundtrip"));
     fs::write(root.join("passed"), "ok").unwrap();

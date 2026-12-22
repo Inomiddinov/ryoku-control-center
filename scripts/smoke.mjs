@@ -27,7 +27,9 @@ const srv = createServer((req, res) => {
 let browser;
 try {
   browser = await chromium.launch({
-    channel: process.env.BROWSER_CHANNEL || "msedge",
+    ...(process.env.BROWSER_PATH
+      ? { executablePath: process.env.BROWSER_PATH }
+      : { channel: process.env.BROWSER_CHANNEL || "msedge" }),
     headless: true,
     args: ["--disable-background-networking", "--disable-component-update"],
   });
@@ -179,6 +181,107 @@ try {
   record("Esc dismisses nav", !(await page.locator("aside").isVisible()));
   await page.keyboard.press("Alt+1");
   record("Alt+1 dashboard", (await header()) === "Dashboard");
+  // Exercise the native UI contract with synthetic rows and no host operations.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.removeItem("preferences");
+    window.isTauri = true;
+    window.testActions = [];
+    let profile = "balanced";
+    const saved = {
+      name: "Saved custom",
+      bg: "#123456",
+      fg: "#ffffff",
+      accent: "#445566",
+      animations: true,
+      binding: false,
+      border: 1,
+      gaps: 8,
+      font: "Monospace",
+      gtk: "Adwaita",
+      icons: "Adwaita",
+      cursor: "Adwaita",
+      targets: ["Kitty"],
+    };
+    window.__TAURI_INTERNALS__ = {
+      invoke: async (command, args) => {
+        if (command === "snapshot") return { profile };
+        if (command === "inspect") {
+          return {
+            supported: true,
+            text: "",
+            options: ["balanced", "performance", "Kitty"],
+            saved_theme:
+              args.section === "Themes" ? JSON.stringify(saved) : null,
+            rows:
+              args.section === "Pacman"
+                ? Array.from({ length: 151 }, (_, i) => ({
+                    name: "pkg-" + i,
+                    id: "pkg-" + i,
+                    info: "version 1.0",
+                  }))
+                : [],
+          };
+        }
+        if (command === "change") {
+          window.testActions.push(args);
+          if (args.action === "Profile") profile = args.value;
+          return "Completed";
+        }
+        throw Error(command);
+      },
+    };
+  });
+  await page.goto(url);
+  await btn("Get started").click();
+  await nav("Rice & themes");
+  await page.getByText("Saved custom", { exact: true }).waitFor();
+  record("saved theme reopens", true);
+  await btn("Apply theme").click();
+  record(
+    "right theme and targets",
+    await page
+      .getByText("Apply Saved custom to Kitty?", { exact: true })
+      .isVisible(),
+  );
+  await btn("Cancel").click();
+  await nav("Applications");
+  for (let i = 0; i < 3; i++) await btn("Next").click();
+  record(
+    "last local page",
+    await page.getByText("pkg-150", { exact: true }).isVisible(),
+  );
+  await page.getByLabel("Filter installed packages").fill("PKG-150");
+  await btn("Remove").click();
+  record(
+    "filter keeps removal mode",
+    await page.getByText(/Uninstall pkg-150/).isVisible(),
+  );
+  await btn("Cancel").click();
+  await nav("Performance");
+  await page.getByRole("button", { name: /Gaming/ }).click();
+  await btn("Confirm").click();
+  await page.getByRole("button", { name: /Gaming.*Active profile/ }).waitFor();
+  record("profile switched after confirmation", true);
+  record(
+    "mock received only confirmed action",
+    await page.evaluate(
+      () =>
+        window.testActions.length === 1 &&
+        window.testActions[0].value === "performance",
+    ),
+  );
+  await nav("Settings");
+  await page.getByLabel("Navigation language").selectOption("O‘zbekcha");
+  await nav("Mavzular");
+  record("Uzbek theme controls", await btn("Mavzuni qo‘llash").isVisible());
+  await nav("Sozlamalar");
+  await page.getByLabel("Menyu tili").selectOption("Русский");
+  await nav("Приложения");
+  record(
+    "Russian filter",
+    await page.getByLabel("Поиск по установленным пакетам").isVisible(),
+  );
   record("page errors", !errors.length);
   console.log(JSON.stringify({ fails, errors }));
   if (fails.length || errors.length) process.exitCode = 1;

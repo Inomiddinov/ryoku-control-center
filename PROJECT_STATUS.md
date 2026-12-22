@@ -1,4 +1,10 @@
-# Ryoku 0.1.0 development record
+# Ryoku 0.1.1
+
+Linux verification includes a release build, Rust tests with desktop features enabled and disabled, Clippy, helper validation, frontend tests and Chromium interaction checks. See the [packaging runs](https://github.com/Inomiddinov/ryoku-control-center/actions/workflows/release.yml) for package results. Hardware controls, elevated actions and live providers still require integration testing.
+
+Installed packages now use 50-row pages with a local filter. Repository search still returns up to 150 entries. The build uses TypeScript 7 via `typescript-build` while the ESLint parser uses its compatible TypeScript 5 peer. Keep these separate until the parser supports the newer compiler.
+
+## Historical record for 0.1.0
 
 1. Architecture and repository setup — Git initialized. React and Tauri share a local IPC boundary. Linux CLI adapters, SQLite history, a root-owned optional Polkit helper and file recovery are isolated from the webview. Windows host lacks WSL and Docker.
 2. Design system and shell — Responsive navigation, onboarding, motion preferences, original vector landscape and brand implemented.

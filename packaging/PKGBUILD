@@ -1,6 +1,6 @@
 # Local package. scripts/arch.sh stages a reviewed source tarball and its digest.
 pkgname=ryoku-control-center
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='System monitoring and desktop controls for Linux'
 arch=('x86_64')
@@ -20,7 +20,8 @@ optdepends=(
   'iproute2: route diagnostics'
   'smartmontools: device health inspection'
 )
-options=('!debug')
+# Avoid GCC LTO objects in bundled native dependencies linked by rust-lld.
+options=('!debug' '!lto')
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=("${RYOKU_SOURCE_SHA256:?Run bash scripts/arch.sh from the source checkout}")
 

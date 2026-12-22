@@ -3,9 +3,9 @@ use std::sync::Mutex;
 async fn worker<T: Send + 'static>(f: impl FnOnce() -> Result<T> + Send + 'static) -> Result<T> {
     tauri::async_runtime::spawn_blocking(f).await.map_err(err)?
 }
+static STATE: std::sync::OnceLock<Mutex<monitor::Monitor>> = std::sync::OnceLock::new();
 #[tauri::command]
 async fn snapshot() -> Result<serde_json::Value> {
-    static STATE: std::sync::OnceLock<Mutex<monitor::Monitor>> = std::sync::OnceLock::new();
     worker(|| {
         STATE
             .get_or_init(Default::default)
@@ -26,7 +26,13 @@ async fn change(action: Action, value: String, extra: String, confirmed: bool) -
         let _guard = LOCK
             .try_lock()
             .map_err(|_| err("Another change is running"))?;
-        change_inner(action, &value, &extra, confirmed)
+        let result = change_inner(action, &value, &extra, confirmed)?;
+        if matches!(action, Action::Profile) {
+            if let Some(state) = STATE.get() {
+                state.lock().map_err(err)?.invalidate_profile();
+            }
+        }
+        Ok(result)
     })
     .await
 }

@@ -58,7 +58,7 @@ pub(super) fn query(section: Section, q: &str, r: &mut Report) -> Result<()> {
             for line in output
                 .lines()
                 .filter(|l| !l.starts_with(char::is_whitespace))
-                .take(150)
+                .take(if q.is_empty() { usize::MAX } else { 150 })
             {
                 let id = line
                     .split_whitespace()
@@ -95,7 +95,10 @@ pub(super) fn query(section: Section, q: &str, r: &mut Report) -> Result<()> {
                     &["search", "--columns=application,name,description", q],
                 )?
             };
-            for l in output.lines().take(150) {
+            for l in output
+                .lines()
+                .take(if q.is_empty() { usize::MAX } else { 150 })
+            {
                 let a: Vec<_> = l.splitn(3, '\t').collect();
                 if a.len() == 3 && valid(a[0]) && a[0].contains('.') {
                     r.add(a[0], a[1], a[2])

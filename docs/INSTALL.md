@@ -1,4 +1,4 @@
-# Install Ryoku Control Center 0.1.0
+# Install Ryoku Control Center 0.1.1
 
 Use a disposable x86_64 Arch Linux or CachyOS desktop for the first run. This is a development release. Read [project status](../PROJECT_STATUS.md) and the [privileged test procedure](../CONTRIBUTING.md#disposable-linux-validation) first. Commands assume a trusted source checkout, a regular account and a terminal at the repository root.
 
@@ -10,7 +10,7 @@ Use a disposable x86_64 Arch Linux or CachyOS desktop for the first run. This is
 | AppImage | Portable desktop executable. It can use a matching installed helper, but cannot install one. Some controls and login startup need the native package. |
 | Development | Editable Tauri shell or browser preview. Native development mode reaches the actual system. The preview has no Linux bridge. |
 
-No verified binary download is supplied by these instructions. Build locally or review a trusted run of the manual artifact workflow. A checksum verifies file integrity relative to its manifest. It does not establish who built a binary.
+Download one package and `SHA256SUMS` from [GitHub Releases](https://github.com/Inomiddinov/ryoku-control-center/releases/tag/v0.1.1) into a new folder. In that folder, run `sha256sum --ignore-missing -c SHA256SUMS` and confirm that the selected package passes. Install the Arch package with `sudo pacman -U ./ryoku-control-center-0.1.1-1-x86_64.pkg.tar.zst`, or mark the AppImage executable and launch it as your normal user. A checksum verifies file integrity relative to its manifest. It does not establish who built a binary.
 
 ## Build the Arch package
 
@@ -28,7 +28,7 @@ bash scripts/arch.sh
 (
   cd dist-packages/arch
   sha256sum -c SHA256SUMS &&
-    sudo pacman -U ./ryoku-control-center-0.1.0-1-x86_64.pkg.tar.zst
+    sudo pacman -U ./ryoku-control-center-0.1.1-1-x86_64.pkg.tar.zst
 )
 ryoku-control-center
 ```
@@ -55,12 +55,12 @@ bash scripts/appimage.sh
 (
   cd dist-packages/appimage
   sha256sum -c SHA256SUMS &&
-    chmod u+x ryoku-control-center-0.1.0-x86_64.AppImage &&
-    ./ryoku-control-center-0.1.0-x86_64.AppImage
+    chmod u+x ryoku-control-center-0.1.1-x86_64.AppImage &&
+    ./ryoku-control-center-0.1.1-x86_64.AppImage
 )
 ```
 
-If FUSE is unavailable, try `APPIMAGE_EXTRACT_AND_RUN=1 ./ryoku-control-center-0.1.0-x86_64.AppImage` from the artifact directory. An AppImage cannot make missing hardware services available. Use the native package when testing privileged operations. Do not copy the helper out of a portable bundle.
+If FUSE is unavailable, try `APPIMAGE_EXTRACT_AND_RUN=1 ./ryoku-control-center-0.1.1-x86_64.AppImage` from the artifact directory. An AppImage cannot make missing hardware services available. Use the native package when testing privileged operations. Do not copy the helper out of a portable bundle.
 
 ## Optional services
 
@@ -82,7 +82,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run tauri -- dev
 ```
 
-For browser-only UI work use `npm run dev`. For Linux checks install Clippy, rustfmt, `desktop-file-validate` and `xmllint`, then run `bash scripts/verify.sh`. This reinstalls locked npm dependencies and runs checks without invoking Polkit. On GitHub, **Linux checks** runs on pushes and pull requests. Manually dispatch **Prepare Linux release artifacts** for tested build inputs and two artifact sets with SHA-256 manifests. It has read-only repository permissions and no publishing step.
+For browser-only UI work use `npm run dev`. For Linux checks install Clippy, rustfmt, `desktop-file-validate` and `xmllint`, then run `bash scripts/verify.sh`. This reinstalls locked npm dependencies and runs checks without invoking Polkit. On GitHub, **Linux checks** runs on pushes and pull requests. Manually dispatch **Prepare Linux release artifacts** for tested build inputs and two artifact sets with SHA-256 manifests. Manual runs only build artifacts. To publish, maintainers push a commit starting with `[publish] ` to a branch named `release/vX.Y.Z` matching the package version. Only the final job can write a release. It runs after all three jobs pass and verifies both manifests before publishing.
 
 ## Measure idle resource use
 

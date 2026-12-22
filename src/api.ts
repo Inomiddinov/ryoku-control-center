@@ -35,6 +35,7 @@ export type Report = {
   rows: Row[];
   options: string[];
   supported: boolean;
+  saved_theme?: string | null;
 };
 export const empty: Report = {
   text: "",
