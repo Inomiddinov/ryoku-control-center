@@ -18,7 +18,7 @@ jobs:
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
       CARGO_INCREMENTAL: 0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4

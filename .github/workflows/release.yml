@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -107,7 +107,7 @@ jobs:
         run: |
           pacman -Syu --needed --noconfirm git rust nodejs npm pkgconf webkit2gtk-4.1 gtk3 libsoup3 polkit procps-ng util-linux desktop-file-utils
           useradd -m builder
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Run makepkg without root privileges
