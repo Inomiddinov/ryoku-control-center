@@ -40,7 +40,7 @@ jobs:
           ./*.AppImage --appimage-extract > /dev/null
           test -x squashfs-root/AppRun
           test -x squashfs-root/usr/bin/ryoku-control-center
-          python3 - <<'PY'
+          LC_ALL=C python3 - <<'PY'
           import pathlib, re, subprocess
           checked = 0
           for path in pathlib.Path("squashfs-root").rglob("*"):
