@@ -3,13 +3,13 @@
 # Ryoku Control Center
 
 [![Linux checks](https://github.com/Inomiddinov/ryoku-control-center/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/Inomiddinov/ryoku-control-center/actions/workflows/linux.yml)
-[![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-377f68)](CHANGELOG.md)
+[![Version 0.1.2](https://img.shields.io/badge/version-0.1.2-377f68)](CHANGELOG.md)
 [![GPL 3.0 only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 [![GitHub issues](https://img.shields.io/github/issues/Inomiddinov/ryoku-control-center)](https://github.com/Inomiddinov/ryoku-control-center/issues)
 
 A Rust and Tauri 2 desktop utility for Arch Linux and CachyOS. Explore system load, manage desktop settings, inspect packages and keep recovery copies of your desktop configuration. The first target is a regular user session on x86-64 Wayland with Hyprland.
 
-**0.1.1 is for testing.** Hardware behavior, package installation and privileged changes still need verification in a disposable Linux environment. See [the verification record](PROJECT_STATUS.md) before installing. The application ID is `io.github.ryoku.controlcenter`.
+**0.1.2 is for testing.** Hardware behavior, package installation and privileged changes still need verification in a disposable Linux environment. See [the verification record](PROJECT_STATUS.md) before installing. The application ID is `io.github.ryoku.controlcenter`.
 
 ## Screenshots
 
@@ -23,7 +23,7 @@ These captures show the actual browser preview. Live readings and desktop action
 
 ## Installation
 
-[Download version 0.1.1](https://github.com/Inomiddinov/ryoku-control-center/releases/tag/v0.1.1) for x86-64 Linux. Choose the Arch package for CachyOS or Arch with the Polkit helper. The AppImage runs without installing the helper. Verify your download using the accompanying `SHA256SUMS` file.
+[Download version 0.1.2](https://github.com/Inomiddinov/ryoku-control-center/releases/tag/v0.1.2) for x86-64 Linux. Choose the Arch package for CachyOS or Arch with the Polkit helper. The AppImage runs without installing the helper. Verify your download using the accompanying `SHA256SUMS` file.
 
 - [Install, build or uninstall](docs/INSTALL.md) covers development, the Arch package, AppImage, dependencies and idle measurements.
 - [Troubleshooting](docs/TROUBLESHOOTING.md) covers missing capabilities, recovery, service access and provider failures.

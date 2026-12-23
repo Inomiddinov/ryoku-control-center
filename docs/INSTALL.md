@@ -1,4 +1,4 @@
-# Install Ryoku Control Center 0.1.1
+# Install Ryoku Control Center 0.1.2
 
 Use a disposable x86_64 Arch Linux or CachyOS desktop for the first run. This is a development release. Read [project status](../PROJECT_STATUS.md) and the [privileged test procedure](../CONTRIBUTING.md#disposable-linux-validation) first. Commands assume a trusted source checkout, a regular account and a terminal at the repository root.
 
@@ -10,7 +10,7 @@ Use a disposable x86_64 Arch Linux or CachyOS desktop for the first run. This is
 | AppImage | Portable desktop executable. It can use a matching installed helper, but cannot install one. Some controls and login startup need the native package. |
 | Development | Editable Tauri shell or browser preview. Native development mode reaches the actual system. The preview has no Linux bridge. |
 
-Download one package and `SHA256SUMS` from [GitHub Releases](https://github.com/Inomiddinov/ryoku-control-center/releases/tag/v0.1.1) into a new folder. In that folder, run `sha256sum --ignore-missing -c SHA256SUMS` and confirm that the selected package passes. Install the Arch package with `sudo pacman -U ./ryoku-control-center-0.1.1-1-x86_64.pkg.tar.zst`, or mark the AppImage executable and launch it as your normal user. A checksum verifies file integrity relative to its manifest. It does not establish who built a binary.
+Download one package and `SHA256SUMS` from [GitHub Releases](https://github.com/Inomiddinov/ryoku-control-center/releases/tag/v0.1.2) into a new folder. In that folder, run `sha256sum --ignore-missing -c SHA256SUMS` and confirm that the selected package passes. Install the Arch package with `sudo pacman -U ./ryoku-control-center-0.1.2-1-x86_64.pkg.tar.zst`, or mark the AppImage executable and launch it as your normal user. A checksum verifies file integrity relative to its manifest. It does not establish who built a binary.
 
 ## Build the Arch package
 
@@ -28,7 +28,7 @@ bash scripts/arch.sh
 (
   cd dist-packages/arch
   sha256sum -c SHA256SUMS &&
-    sudo pacman -U ./ryoku-control-center-0.1.1-1-x86_64.pkg.tar.zst
+    sudo pacman -U ./ryoku-control-center-0.1.2-1-x86_64.pkg.tar.zst
 )
 ryoku-control-center
 ```
@@ -48,19 +48,19 @@ Expected modes are 755 for the helper and 644 for the policy. Never run the desk
 
 ## Build an AppImage
 
-Use the same development libraries. The bundler also needs `file`, `patchelf` and an environment capable of running its Linux bundling tools. It may fetch additional tools during packaging. The manual workflow uses an Ubuntu 24.04 build environment. Check compatibility on each target system, particularly WebKitGTK, glibc, FUSE and graphics drivers.
+Use the same development libraries. The bundler also needs `file`, `patchelf` and an environment capable of running its Linux bundling tools. It may fetch additional tools during packaging. The manual workflow uses an Ubuntu 22.04 build environment. Check compatibility on each target system, particularly WebKitGTK, glibc, FUSE and graphics drivers.
 
 ```sh
 bash scripts/appimage.sh
 (
   cd dist-packages/appimage
   sha256sum -c SHA256SUMS &&
-    chmod u+x ryoku-control-center-0.1.1-x86_64.AppImage &&
-    ./ryoku-control-center-0.1.1-x86_64.AppImage
+    chmod u+x ryoku-control-center-0.1.2-x86_64.AppImage &&
+    ./ryoku-control-center-0.1.2-x86_64.AppImage
 )
 ```
 
-If FUSE is unavailable, try `APPIMAGE_EXTRACT_AND_RUN=1 ./ryoku-control-center-0.1.1-x86_64.AppImage` from the artifact directory. An AppImage cannot make missing hardware services available. Use the native package when testing privileged operations. Do not copy the helper out of a portable bundle.
+If FUSE is unavailable, try `APPIMAGE_EXTRACT_AND_RUN=1 ./ryoku-control-center-0.1.2-x86_64.AppImage` from the artifact directory. An AppImage cannot make missing hardware services available. Use the native package when testing privileged operations. Do not copy the helper out of a portable bundle.
 
 ## Optional services
 
