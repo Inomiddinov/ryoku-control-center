@@ -57,7 +57,7 @@ jobs:
           report-dir: ${{ runner.temp }}/releaseguard-report
       - name: Retain ReleaseGuard reports
         if: always() && steps.appimage-path.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: releaseguard-appimage-report
           path: ${{ runner.temp }}/releaseguard-report/
@@ -89,7 +89,7 @@ jobs:
           print(f"Checked {checked} ELF files against glibc 2.35")
           PY
           rm -rf squashfs-root
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ryoku-appimage-x86_64
           path: dist-packages/appimage/
@@ -122,7 +122,7 @@ jobs:
           bsdtar -tf ./*.pkg.tar.zst > /tmp/contents
           grep -Fx usr/bin/ryoku-control-center /tmp/contents
           grep -Fx usr/lib/ryoku/ryoku-helper /tmp/contents
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ryoku-arch-x86_64
           path: dist-packages/arch/
