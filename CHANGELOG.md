@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Build the AppImage on Ubuntu 22.04 and reject bundled ELF files requiring glibc newer than 2.35.
+
 ## 0.1.1
 
 - Reject generated configuration files above 1 MiB before making changes. Restore the saved theme on opening Theme Studio and reject whitespace-only labels.

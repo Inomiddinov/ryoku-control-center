@@ -1,4 +1,4 @@
-# Ryoku 0.1.1
+# Ryoku 0.1.2
 
 Linux verification includes a release build, Rust tests with desktop features enabled and disabled, Clippy, helper validation, frontend tests and Chromium interaction checks. See the [packaging runs](https://github.com/Inomiddinov/ryoku-control-center/actions/workflows/release.yml) for package results. Hardware controls, elevated actions and live providers still require integration testing.
 

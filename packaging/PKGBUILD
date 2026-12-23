@@ -1,6 +1,6 @@
 # Local package. scripts/arch.sh stages a reviewed source tarball and its digest.
 pkgname=ryoku-control-center
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='System monitoring and desktop controls for Linux'
 arch=('x86_64')
